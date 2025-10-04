@@ -1,0 +1,38 @@
+# Name of the workflow
+name: Build and Push AWS-CLI Image to GHCR
+
+# Controls when the action will run.
+on:
+  push:
+    branches: [ "main" ]
+
+# Grant the GITHUB_TOKEN permissions to write to the container registry
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Checks-out your repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Logs in to the GitHub Container Registry (GHCR)
+      # Uses the automatically generated GITHUB_TOKEN for authentication
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 3. Builds and pushes the Docker image to GHCR
+      # The image name is dynamically set to ghcr.io/OWNER/REPO_NAME
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:latest
