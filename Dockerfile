@@ -5,6 +5,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     python3-venv \
     openssh-client \
+    git \
     && rm -rf /var/lib/apt/lists/*
 
 # Create virtual environment and install specific AWS CLI v1 version
