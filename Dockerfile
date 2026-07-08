@@ -1,16 +1,23 @@
-FROM debian:13-slim
+# Stage 1: Build stage
+FROM alpine:3.24 AS builder
 
-# Install Python, virtual environment tools, and minimal runtime tools
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    python3-venv \
-    openssh-client \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache \
+    python3 \
+    py3-pip
 
-# Create virtual environment and install specific AWS CLI v1 version
 RUN python3 -m venv /opt/aws-cli-venv \
     && /opt/aws-cli-venv/bin/pip install --no-cache-dir awscli
+
+# Stage 2: Final runtime stage
+FROM alpine:3.24
+
+RUN apk add --no-cache \
+    python3 \
+    openssh-client \
+    git
+
+# Copy the pre-compiled virtual environment
+COPY --from=builder /opt/aws-cli-venv /opt/aws-cli-venv
 
 # Symlink the binary into the PATH
 RUN ln -s /opt/aws-cli-venv/bin/aws /usr/local/bin/aws
