@@ -24,6 +24,7 @@ RUN apt-get update && \
     python3-venv \
     openssh-client \
     git \
+    rsync \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
