@@ -19,9 +19,7 @@ FROM debian:13-slim
 # Force apt to drop translations, documentation, and system logs
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    python3 \
-    python3-distutils \
-    python3-lib2to3 \
+    python3-minimal \
     openssh-client \
     git \
     && apt-get clean \
