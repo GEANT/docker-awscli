@@ -1,20 +1,23 @@
 # Stage 1: Build stage
-FROM alpine:3.24 AS builder
+FROM debian:13-slim AS builder
 
-RUN apk add --no-cache \
-    python3 \
-    py3-pip
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    python3-venv \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m venv /opt/aws-cli-venv \
     && /opt/aws-cli-venv/bin/pip install --no-cache-dir awscli
 
 # Stage 2: Final runtime stage
-FROM alpine:3.24
+FROM debian:13-slim
 
-RUN apk add --no-cache \
-    python3 \
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    python3-minimal \
     openssh-client \
-    git
+    git \
+    && rm -rf /var/lib/apt/lists/*
 
 # Copy the pre-compiled virtual environment
 COPY --from=builder /opt/aws-cli-venv /opt/aws-cli-venv
